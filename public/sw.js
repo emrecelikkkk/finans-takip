@@ -1,5 +1,5 @@
-const CACHE = "finans-v1";
-self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/style.css", "/app.js", "/lib.js"]))); });
+const CACHE = "finans-v2";
+self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "style.css", "app.js", "lib.js", "rates.js", "source.js"]))); });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);

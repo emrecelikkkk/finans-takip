@@ -1,23 +1,17 @@
 # Finans takip
 
-Döviz, altın, gümüş ve Borsa İstanbul fiyatları, portföy ve gelir gider takibi. Kişisel kullanım içindir.
+**Uygulamayı aç: https://emrecelikkkk.github.io/finans-takip/**
 
-## Bilgisayarda çalıştırma
-Node.js 20 veya üstü gerekir; başka paket kurulmaz.
+Döviz, altın, gümüş ve Borsa İstanbul fiyatları, portföy ve gelir gider takibi. Kişisel kullanım içindir. Telefonda adresi açıp "Ana ekrana ekle" diyebilirsin.
 
-    npm start
+## Fiyatlar nereden geliyor
+- **Döviz ve altın:** Truncgil'den doğrudan, 30 saniyede bir.
+- **Borsa ve grafikler:** Yahoo Finance'tan. `.github/workflows/veri.yml` görevi seans boyunca yaklaşık 15 dakikada bir toplayıp `veri` dalına yazar. GitHub görevleri geciktirebilir.
+- **Listede olmayan hisse:** Kodunu `stocks.json` dosyasına ekle; görev birkaç dakika içinde verisini getirir.
+- GitHub, depoda 60 gün hareket olmazsa zamanlanmış görevi durdurabilir. Actions sekmesinden "Fiyat verisi" görevini yeniden etkinleştir.
 
-Sonra http://localhost:3000 adresini aç.
+## Kayıtların
+Portföy ve gelir gider kayıtları yalnızca o cihazın tarayıcısında durur, GitHub'a gitmez. Tarayıcı verisini silersen kaybolur; ara sıra yedek indir. Kâr, ortalama maliyetle ve alış kuruyla hesaplanır; komisyon ve vergi dahil değildir.
 
-## İnternete koyma (telefondan da kullanmak için)
-Ücretsiz bir Cloudflare hesabı yeterlidir. Komut tarayıcıda giriş ister, sonunda uygulamanın adresini yazar.
-
-    npm run deploy
-
-Telefonda o adresi açıp "Ana ekrana ekle" de.
-
-## Bilmen gerekenler
-- Fiyatlar 30 saniyede bir yenilenir. Döviz ve altın: Truncgil. Borsa ve grafikler: Yahoo Finance (yaklaşık 15 dakika gecikmeli olabilir). İkisi de ücretsizdir, kesinti olabilir.
-- Kayıtlar yalnızca o cihazın tarayıcısında durur. Tarayıcı verisini silersen kaybolur; ara sıra yedek indir.
-- Kâr, ortalama maliyetle ve alış kuruyla hesaplanır; komisyon ve vergi dahil değildir.
-- Testler: `npm test`
+## Bilgisayarda çalıştırma (isteğe bağlı)
+Node.js 20 veya üstüyle `npm start`, sonra http://localhost:3000. Testler: `npm test`.

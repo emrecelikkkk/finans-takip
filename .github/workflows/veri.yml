@@ -1,0 +1,36 @@
+name: Fiyat verisi
+on:
+  schedule:
+    - cron: "4,19,34,49 7-15 * * 1-5" # borsa seansı (Türkiye 10-18)
+    - cron: "23 */3 * * *" # döviz ve altın grafikleri
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [stocks.json, "scripts/**", "src/**", ".github/workflows/veri.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: veri
+jobs:
+  veri:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Eski veriyi al, yenisini topla
+        run: |
+          mkdir veri
+          if git fetch --depth 1 origin veri; then git archive FETCH_HEAD | tar x -C veri; fi
+          node scripts/veri.mjs veri
+      - name: Veri dalına tek kayıt olarak yaz
+        run: |
+          cd veri
+          git init -q -b veri
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Fiyat verisi"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" veri

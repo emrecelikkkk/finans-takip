@@ -1,4 +1,5 @@
 import { parseNum, positions, valuate, month, validState } from "./lib.js";
+import { getQuotes, getHistory, STATIC } from "./source.js";
 
 const GROUPS = [
   ["Döviz", { USD: "Amerikan doları", EUR: "Euro", GBP: "İngiliz sterlini", CHF: "İsviçre frangı" }],
@@ -54,9 +55,7 @@ async function refresh() {
   status("Yenileniyor…");
   const wanted = [...new Set([...state.stocks, ...positions(state.trades).filter((p) => p.qty > 0 && !FIXED[p.asset]).map((p) => p.asset)])];
   try {
-    const r = await fetch(`/api/quotes?stocks=${wanted.join(",")}`);
-    if (!r.ok) throw new Error();
-    const next = await r.json();
+    const next = await getQuotes(wanted);
     if (!Object.keys(next.items).length) throw new Error();
     // Bu turda gelmeyen fiyatın yerine son bilineni kalır ve "eski" diye işaretlenir.
     for (const id of next.missing) if (data.items[id]) next.items[id] = { ...data.items[id], stale: true };
@@ -99,8 +98,8 @@ function market() {
     if (state.stocks.length >= 25) return void (err.textContent = "En fazla 25 hisse eklenebilir.");
     err.textContent = "Kontrol ediliyor…";
     try {
-      const r = await (await fetch(`/api/quotes?stocks=${code}`)).json();
-      if (!r.items?.[code]) return void (err.textContent = `${code} için fiyat bulunamadı. Kodu kontrol et.`);
+      const r = await getQuotes([code]);
+      if (!r.items?.[code]) return void (err.textContent = `${code} için fiyat bulunamadı. ${STATIC ? "Kod doğruysa depodaki stocks.json listesine eklenmesi gerekir." : "Kodu kontrol et."}`);
       data.items[code] = r.items[code];
     } catch { return void (err.textContent = "Fiyat kaynağına ulaşılamadı. Biraz sonra yeniden dene."); }
     state.stocks.push(code); selected = code; save(); render();
@@ -117,7 +116,7 @@ function detail() {
     coin && "Grafik gram altını gösterir; çeyrek, yarım ve tam altının geçmiş fiyatı ücretsiz kaynaklarda yok.",
     (id === "GRAM" || id === "GUMUS" || coin) && "Grafik uluslararası fiyat ve dolar kurundan hesaplanır, kuyumcu fiyatından biraz farklı olabilir.",
     q?.approx && "Ana kaynak yanıt vermediği için bu fiyat yaklaşıktır.",
-    stock && "Borsa verisi yaklaşık 15 dakika gecikmeli olabilir.",
+    stock && STATIC ? "Borsa fiyatları seans boyunca aralıklarla güncellenir, yarım saat veya daha fazla gecikebilir." : "Borsa verisi yaklaşık 15 dakika gecikmeli olabilir.",
   ].filter(Boolean);
   return h("section", { class: "panel stack side" },
     h("div", {}, h("h1", {}, name(id)), stock && q?.name && id !== "XU100" ? h("p", { class: "muted" }, q.name) : null),
@@ -137,9 +136,7 @@ async function drawHistory(id, box, table) {
   if (hit) paint(box, table, hit.points, r);
   if (hit && Date.now() - hit.at < 300000) return;
   try {
-    const res = await fetch(`/api/history?id=${id}&range=${r}`);
-    if (!res.ok) throw new Error();
-    hit = { at: Date.now(), points: (await res.json()).points };
+    hit = { at: Date.now(), points: await getHistory(id, r) };
     histCache.set(key, hit);
     paint(box, table, hit.points, r);
   } catch { if (!hit) { box.classList.remove("loading"); box.replaceChildren(h("p", { class: "muted" }, "Grafik yüklenemedi. Başka bir aralık seç veya sayfayı yenile.")); } }
@@ -307,4 +304,4 @@ $("#status").addEventListener("click", refresh);
 setInterval(() => { if (!document.hidden) refresh(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 status(); render(); refresh();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

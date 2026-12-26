@@ -1,5 +1,5 @@
-@font-face{font-family:Sofia;src:url(/fonts/sofia-sans-latin-wght-normal.woff2) format("woff2");font-weight:1 1000;font-display:swap}
-@font-face{font-family:Sofia;src:url(/fonts/sofia-sans-latin-ext-wght-normal.woff2) format("woff2");font-weight:1 1000;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Sofia;src:url(fonts/sofia-sans-latin-wght-normal.woff2) format("woff2");font-weight:1 1000;font-display:swap}
+@font-face{font-family:Sofia;src:url(fonts/sofia-sans-latin-ext-wght-normal.woff2) format("woff2");font-weight:1 1000;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
 :root{color-scheme:light dark;--bg:#e9eef5;--surface:#fff;--ink:#14213a;--muted:#55627a;--line:#d3dbe7;--board:#14305c;--board-line:#2b4a7c;--board-muted:#b4c4de;--gold:#f2c14e;--accent:#1f5fbf;--up:#0a7548;--down:#c02b2b}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1829;--surface:#162338;--ink:#eaf0f9;--muted:#a3b1c8;--line:#2b3b55;--accent:#6ea4f5;--up:#4cc48a;--down:#ff8a80}}
 *{box-sizing:border-box}

@@ -1,14 +1,10 @@
 // Canlı veri katmanı. Hem Node (server.mjs) hem Cloudflare Worker (worker.mjs) kullanır.
+import { RATES, RATES_URL, parseRates } from "../public/rates.js";
+
 const OUNCE = 31.1034768;
 const UA = { "User-Agent": "Mozilla/5.0" };
 
-// key: truncgil alanı
-export const RATES = {
-  USD: { key: "USD" }, EUR: { key: "EUR" }, GBP: { key: "GBP" }, CHF: { key: "CHF" },
-  GRAM: { key: "GRA" }, CEYREK: { key: "CEYREKALTIN" }, YARIM: { key: "YARIMALTIN" },
-  TAM: { key: "TAMALTIN" }, CUMHURIYET: { key: "CUMHURIYETALTINI" }, GUMUS: { key: "GUMUS" },
-};
-const HISTORY = {
+export const HISTORY = {
   USD: ["USDTRY=X"], EUR: ["EURTRY=X"], GBP: ["GBPTRY=X"], CHF: ["CHFTRY=X"],
   GRAM: ["GC=F", "USDTRY=X"], GUMUS: ["SI=F", "USDTRY=X"],
 };
@@ -39,25 +35,7 @@ const yahoo = (symbol, range, interval, ttl) =>
     return res;
   });
 
-export function toNumber(v) {
-  if (typeof v === "number") return Number.isFinite(v) ? v : null;
-  if (typeof v !== "string") return null;
-  let s = v.replace(/[%$₺\s]/g, "");
-  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
-  return s !== "" && Number.isFinite(+s) ? +s : null;
-}
-
-export function parseRates(d) {
-  const out = {};
-  for (const [id, { key }] of Object.entries(RATES)) {
-    const x = d?.[key];
-    const sell = toNumber(x?.Selling), buy = toNumber(x?.Buying);
-    if (sell > 0) out[id] = { buy: buy > 0 ? buy : sell, sell, change: toNumber(x.Change), time: d.Update_Date ?? null };
-  }
-  return out;
-}
-
-async function quote(symbol) {
+export async function quote(symbol) {
   const { meta: m } = await yahoo(symbol, "1d", "5m", 30000);
   const prev = m.chartPreviousClose ?? m.previousClose;
   return {
@@ -69,7 +47,7 @@ async function quote(symbol) {
 }
 
 // Ana kaynak yanıt vermezse döviz, gram altın ve gümüş uluslararası fiyattan hesaplanır.
-async function fallbackRates() {
+export async function fallbackRates() {
   const ids = Object.keys(HISTORY);
   const got = await Promise.allSettled(ids.map(async (id) => {
     const qs = await Promise.all(HISTORY[id].map(quote));
@@ -84,7 +62,7 @@ async function fallbackRates() {
 async function quotes(stocks) {
   const [rates, ...rest] = await Promise.allSettled([
     cached("rates", 30000, async () => {
-      const items = parseRates(await getJson("https://finans.truncgil.com/v4/today.json"));
+      const items = parseRates(await getJson(RATES_URL));
       if (!items.USD) throw new Error("beklenmeyen yanıt");
       return items;
     }).catch(fallbackRates),
@@ -114,7 +92,7 @@ export function multiply(a, b, divisor) {
   });
 }
 
-async function history(id, range) {
+export async function history(id, range) {
   const symbols = HISTORY[id] ?? (id in RATES ? null : [`${id}.IS`]);
   if (!symbols) return { points: [] };
   const s = (await Promise.all(symbols.map((x) => yahoo(x, range, RANGES[range], 300000)))).map(points);

@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseNum, positions, valuate, month, validState } from "../public/lib.js";
-import { toNumber, parseRates, multiply, handleApi } from "../src/api.mjs";
+import { toNumber, parseRates } from "../public/rates.js";
+import { cut } from "../public/source.js";
+import { multiply, handleApi } from "../src/api.mjs";
 
 const t = (side, qty, price, date = "2026-01-01", created = 0) => ({ asset: "GRAM", side, qty, price, date, created });
 
@@ -35,4 +37,9 @@ test("kaynak ayrıştırma", async () => {
   assert.equal(parseRates({ GRA: { Buying: 10, Selling: 11, Change: -1 } }).GRAM.sell, 11);
   assert.deepEqual(multiply([[1, 10], [5, 20]], [[0, 2], [4, 3]], 1), [[1, 20], [5, 60]]);
   assert.equal((await handleApi(new URL("http://x/api/history?id=../x&range=1d"))).status, 400);
+});
+test("grafik aralığı kesilir", () => {
+  const day = 864e5, now = 400 * day, y1 = Array.from({ length: 366 }, (_, i) => [now - (365 - i) * day, i]);
+  assert.equal(cut({ y1 }, "1mo", now).length, 32); assert.equal(cut({ y1 }, "1y", now).length, 366);
+  assert.deepEqual(cut({ y1 }, "1d", now), []);
 });
