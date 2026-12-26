@@ -116,7 +116,7 @@ function detail() {
     coin && "Grafik gram altını gösterir; çeyrek, yarım ve tam altının geçmiş fiyatı ücretsiz kaynaklarda yok.",
     (id === "GRAM" || id === "GUMUS" || coin) && "Grafik uluslararası fiyat ve dolar kurundan hesaplanır, kuyumcu fiyatından biraz farklı olabilir.",
     q?.approx && "Ana kaynak yanıt vermediği için bu fiyat yaklaşıktır.",
-    stock && STATIC ? "Borsa fiyatları seans boyunca aralıklarla güncellenir, yarım saat veya daha fazla gecikebilir." : "Borsa verisi yaklaşık 15 dakika gecikmeli olabilir.",
+    stock && (STATIC ? "Borsa fiyatları seans boyunca aralıklarla güncellenir, yarım saat veya daha fazla gecikebilir." : "Borsa verisi yaklaşık 15 dakika gecikmeli olabilir."),
   ].filter(Boolean);
   return h("section", { class: "panel stack side" },
     h("div", {}, h("h1", {}, name(id)), stock && q?.name && id !== "XU100" ? h("p", { class: "muted" }, q.name) : null),
